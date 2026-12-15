@@ -1,7 +1,5 @@
-// import React from 'react'
-
-import QuoteHero from "./FreeQutoeSections/QuoteHero"
-import Quoting from "./FreeQutoeSections/Quoting"
+import QuoteHero from "./FreeQuoteSections/QuoteHero"
+import Quoting from "./FreeQuoteSections/Quoting"
 
 const GetQuote = () => {
   return (
