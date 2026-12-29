@@ -1,7 +1,10 @@
 ﻿import { TiStarFullOutline } from "react-icons/ti";
+import { FaQuoteLeft } from "react-icons/fa";
+import { BsFillChatSquareQuoteFill } from "react-icons/bs";
 import { useState, useEffect } from "react";
 import { url } from "../../url";
 import axios from "axios";
+import { resolveMediaUrl } from "../../utils/mediaUrl";
 
 type Testimonial = {
   id?: number | string;
@@ -13,8 +16,9 @@ type Testimonial = {
   company_icon?: string | null;
 };
 
+const rates = [1, 2, 3, 4, 5];
+
 const Testimonials = () => {
-  const rates = [1, 2, 3, 4, 5];
   const [testimonies, setTestimonies] = useState<Testimonial[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -41,61 +45,99 @@ const Testimonials = () => {
   }, []);
 
   return (
-    <div className="w-screen flex flex-col py-6 md:min-h-[60vh] items-center justify-center md:py-12">
-      <div className="w-[90%] flex flex-col mx-auto items-center">
-        <p className="uppercase text-sm tracking-wide text-[#454F5E]">Testimonials</p>
-        <h2 className="text-lg md:text-2xl mx-auto text-[#0F172A]">Honest Reviews from Our Customers</h2>
+    <section className="w-full bg-white py-16 md:py-24">
+      <div className="w-[90%] max-w-7xl mx-auto flex flex-col items-center gap-y-10">
+        <div className="flex flex-col items-center gap-y-3 text-center">
+          <div className="flex items-center gap-x-2 text-[#fd9800]">
+            <BsFillChatSquareQuoteFill aria-hidden="true" />
+            <span className="text-xs font-semibold uppercase tracking-[0.2em]">Testimonials</span>
+          </div>
+          <h2 className="text-2xl md:text-4xl font-bold text-[#0F172A]">
+            Honest Reviews from Our Clients
+          </h2>
+          <p className="max-w-2xl text-sm md:text-base text-[#454F5E] leading-relaxed">
+            Real feedback from the people and organizations we have worked alongside.
+          </p>
+        </div>
 
-        {loading && <p className="py-6 text-[#454F5E]">Loading testimonials...</p>}
-        {!loading && error && <p className="py-6 text-red-600" role="status">{error}</p>}
+        {loading && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
+            {[0, 1, 2].map((item) => (
+              <div
+                key={item}
+                className="h-64 rounded-2xl bg-[#FEF9E1]/60 border border-[#0F172A]/10 animate-pulse"
+              />
+            ))}
+          </div>
+        )}
+
+        {!loading && error && (
+          <p className="text-red-600 text-center" role="status">
+            {error}
+          </p>
+        )}
+
         {!loading && !error && testimonies.length === 0 && (
-          <p className="py-6 text-[#454F5E]">Testimonials will appear here soon.</p>
+          <p className="text-[#454F5E] text-center">Testimonials will appear here soon.</p>
         )}
 
         {!loading && !error && testimonies.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-x-12 md:py-12 w-full">
-            {testimonies.slice(0, 6).map((testmony, index) => {
-              const rating = Number(testmony.rating) || 0;
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full items-stretch">
+            {testimonies.slice(0, 6).map((testimony, index) => {
+              const rating = Number(testimony.rating) || 0;
+              const userImage = resolveMediaUrl(testimony.user_image);
+              const companyIcon = resolveMediaUrl(testimony.company_icon);
+              const name = testimony.name || "Customer";
               return (
-                <article key={testmony.id ?? `${testmony.name ?? "testimonial"}-${index}`} className="flex flex-col bg-[#FEF9E1] rounded-lg gap-y-4 py-9 px-4">
-                  <div className="flex flex-row gap-x-3 items-center">
-                    {testmony.user_image ? (
-                      <img
-                        src={testmony.user_image}
-                        className="w-12 h-12 rounded-full object-cover"
-                        alt={testmony.name || "Customer"}
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="w-12 h-12 rounded-full bg-[#e7ddbf] flex items-center justify-center text-[#0F172A] font-bold">
-                        {(testmony.name || "C").charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                    <div>
-                      <h3 className="font-semibold text-[#0F172A]">{testmony.name || "Customer"}</h3>
-                      <p className="text-sm text-[#454F5E]">{testmony.location || ""}</p>
-                    </div>
-                  </div>
-                  <p className="text-[#0F172A]">{testmony.message || ""}</p>
-                  <div className="flex flex-row items-center justify-between py-3 gap-3">
-                    <div className="flex flex-row gap-x-1" aria-label={`Rating: ${rating} out of 5`}>
+                <article
+                  key={testimony.id ?? `${name}-${index}`}
+                  className="group h-full flex flex-col gap-y-4 rounded-2xl border border-[#0F172A]/10 bg-[#FEF9E1]/50 p-6 hover:border-[#fd9800]/60 hover:bg-[#FEF9E1] hover:-translate-y-1 hover:shadow-lg transition-all duration-300"
+                >
+                  <div className="flex items-center justify-between">
+                    <FaQuoteLeft size={24} className="text-[#fd9800]" aria-hidden="true" />
+                    <div className="flex items-center gap-x-0.5" aria-label={`Rating: ${rating} out of 5`}>
                       {rates.map((item) => (
                         <TiStarFullOutline
-                          size={22}
+                          size={16}
                           key={item}
-                          color={rating < item ? "#9CA3AF" : "#F59E0B"}
+                          color={rating < item ? "#CBD5E1" : "#F59E0B"}
                           aria-hidden="true"
                         />
                       ))}
                     </div>
-                    {testmony.company_icon ? (
+                  </div>
+
+                  <p className="text-sm leading-relaxed text-[#0F172A] line-clamp-6 flex-1">
+                    {testimony.message || ""}
+                  </p>
+
+                  <div className="flex items-center gap-x-3 pt-4 border-t border-[#0F172A]/10">
+                    {userImage ? (
                       <img
-                        src={testmony.company_icon}
-                        className="w-10 h-10 rounded-full object-cover"
-                        alt={testmony.name ? `${testmony.name} company logo` : "Company logo"}
+                        src={userImage}
+                        alt={name}
                         loading="lazy"
+                        className="h-11 w-11 rounded-full object-cover border-2 border-white shadow-sm"
                       />
-                    ) : null}
+                    ) : (
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0F172A] text-sm font-bold text-white">
+                        {name.charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-sm font-bold text-[#0F172A] truncate">{name}</h3>
+                      {testimony.location && (
+                        <p className="text-xs text-[#454F5E] truncate">{testimony.location}</p>
+                      )}
+                    </div>
+                    {companyIcon && (
+                      <img
+                        src={companyIcon}
+                        alt={`${name} company logo`}
+                        loading="lazy"
+                        className="h-9 w-9 rounded-full object-cover bg-white p-1"
+                      />
+                    )}
                   </div>
                 </article>
               );
@@ -103,7 +145,7 @@ const Testimonials = () => {
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 };
 

@@ -87,3 +87,8 @@ export function sanitizeHtml(input: string): string {
 
   return doc.body.innerHTML;
 }
+
+export function stripHtml(input: string): string {
+  if (!input) return "";
+  return sanitizeHtml(input).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+}
